@@ -1,0 +1,973 @@
+-- NABIL HUB | OMNIPOTENCE 2026 EDITION
+-- Optimization for Mobile (Redmi 12) & PC
+-- Featuring Kinetic Loading, Draggable GUI, & Custom Tab System
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+local PlaceId = game.PlaceId
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+-- GET GAME NAME SAFELY
+local GameName = "Unknown Game"
+pcall(function()
+    GameName = MarketplaceService:GetProductInfo(game.PlaceId).Name
+end)
+
+--------------------------------------------------
+-- DRAG SYSTEM (MOBILE FRIENDLY)
+--------------------------------------------------
+local function MakeDraggable(gui)
+    local dragging, dragInput, dragStart, startPos
+    gui.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = gui.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    gui.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            gui.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+--------------------------------------------------
+-- SCRIPT DATABASE
+--------------------------------------------------
+local GameScripts = {
+    [2753915549] = {Hub = "Xeter Hub", Script = "loadstring(game:HttpGet('https://raw.githubusercontent.com/TlDinhKhoi/Xeter/refs/heads/main/Main.lua'))()"},
+    [4442245229] = {Hub = "Xeter Hub", Script  = "loadstring(game:HttpGet('https://raw.githubusercontent.com/TlDinhKhoi/Xeter/refs/heads/main/Main.lua'))()"},
+    [7449423635] = {Hub = "Xeter Hub", Script = "loadstring(game:HttpGet('https://raw.githubusercontent.com/TlDinhKhoi/Xeter/refs/heads/main/Main.lua'))()"},
+    [4924144102] = {Hub = "Pastefy Hub", Script = "loadstring(game:HttpGet('https://pastefy.app/5fXAzICf/raw'))()"},
+    [920587237]  = {Hub = "Ringta Hub", Script = "loadstring(game:HttpGet('https://raw.githubusercontent.com/eeeiqjj876y/adoptme.github.io/refs/heads/main/ringta.lua'))()"},
+    [17625359962]= {Hub = "Rivals Modern", Script = "loadstring(game:HttpGet('https://raw.githubusercontent.com/EndOverdosing/Soluna-API/refs/heads/main/rivals-modern.lua', true))()"},
+    [6516436624] = {Hub = "KEYLESS Slap Battles", Script = "getgenv().SCRIPT_KEY = 'KEYLESS'; loadstring(game:HttpGet('https://api.jnkie.com/api/v1/luascripts/public/abd3cc54d2dc7de4a091fb19c8f4ea9e15e939e7ecc88b475e6956e8af94ad6f/download'))()"},
+    [142823291]  = {Hub = "MM2 Pastes", Script = "loadstring(game:HttpGet('https://api.pastes.dev/2vxzS1L4g6'))()"},
+    [16732694052]= {Hub = "ScriptHubV3Xeno", Script = "loadstring(game:HttpGet('https://raw.githubusercontent.com/scripthubekitten/scripthubv3xeno/refs/heads/main/scripthubv3', true))()"},
+    [15538220025]= {Hub = "Vape Voidware", Script = "loadstring(game:HttpGet('https://raw.githubusercontent.com/VapeVoidware/VW-Add/main/loader.lua', true))()"},
+    [8737899170] = {Hub = "Vape Voidware", Script = "loadstring(game:HttpGet('https://raw.githubusercontent.com/VapeVoidware/VW-Add/main/loader.lua', true))()"},
+    [77747658251236] = {Hub = "PollutedHUB", Script = "loadstring(game:HttpGet('https://api.luarmor.net/files/v4/loaders/b1f30331e1af9ab6e96fc80cd00b20a9.lua'))()"}
+}
+
+local DetectedData = GameScripts[PlaceId]
+local DetectedHubName = DetectedData and DetectedData.Hub or "No Information"
+local DetectedScript = DetectedData and DetectedData.Script or nil
+
+--------------------------------------------------
+-- MAIN UI SETUP
+--------------------------------------------------
+local MainGui = Instance.new("ScreenGui", CoreGui)
+MainGui.Name = "NabilHubOmnipotence"
+MainGui.IgnoreGuiInset = true
+
+-- Popup Icon
+--------------------------------------------------
+-- NEON "N" POPUP (REPLACING BUGGED ASSET)
+--------------------------------------------------
+local PopupBtn = Instance.new("ImageButton", MainGui)
+PopupBtn.Name = "PopupIcon"
+PopupBtn.Size = UDim2.new(0, 55, 0, 55)
+PopupBtn.Position = UDim2.new(0.5, 0, 0.15, 0)
+PopupBtn.AnchorPoint = Vector2.new(0.5, 0.5)
+PopupBtn.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+PopupBtn.AutoButtonColor = false
+PopupBtn.Visible = false
+Instance.new("UICorner", PopupBtn).CornerRadius = UDim.new(1, 0)
+
+-- The Neon "N" Text
+local NeonN = Instance.new("TextLabel", PopupBtn)
+NeonN.Size = UDim2.new(1, 0, 1, 0)
+NeonN.BackgroundTransparency = 1
+NeonN.Text = "N"
+NeonN.TextColor3 = Color3.fromRGB(255, 255, 255)
+NeonN.Font = Enum.Font.GothamBold
+NeonN.TextSize = 30
+NeonN.ZIndex = 2
+
+-- Green Inner Glow
+local InnerGlow = Instance.new("UIStroke", NeonN)
+InnerGlow.Thickness = 2.5
+InnerGlow.Color = Color3.fromRGB(0, 255, 127) 
+InnerGlow.Transparency = 0
+
+-- Blue Outer Neon Pulse
+local OuterGlow = Instance.new("UIStroke", NeonN)
+OuterGlow.Thickness = 5
+OuterGlow.Color = Color3.fromRGB(0, 150, 255)
+OuterGlow.Transparency = 0.6
+
+-- Flickering Logic
+task.spawn(function()
+    while task.wait(0.1) do
+        if math.random(1, 10) > 8 then
+            NeonN.TextTransparency = 0.5
+            InnerGlow.Transparency = 0.5
+            task.wait(0.05)
+            NeonN.TextTransparency = 0
+            InnerGlow.Transparency = 0
+        end
+    end
+end)
+
+-- Pulse Animation
+local pulseInfo = TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+TweenService:Create(OuterGlow, pulseInfo, {Thickness = 8, Transparency = 0.8}):Play()
+
+MakeDraggable(PopupBtn)
+
+--------------------------------------------------
+-- OMNIPOTENCE DUAL-GLOW SYSTEM (BLUE & PURPLE)
+--------------------------------------------------
+local function ApplyOmniGlow(parent, isCircle)
+    local Glow = Instance.new("Frame", parent)
+    Glow.Name = "OmniGlow"
+    Glow.ZIndex = -1
+    Glow.Size = UDim2.new(1, 4, 1, 4)
+    Glow.Position = UDim2.new(0.5, 0, 0.5, 0)
+    Glow.AnchorPoint = Vector2.new(0.5, 0.5)
+    Glow.BackgroundColor3 = Color3.new(1, 1, 1)
+    
+    local Corner = Instance.new("UICorner", Glow)
+    Corner.CornerRadius = isCircle and UDim.new(1, 0) or UDim.new(0, 14)
+
+    local Gradient = Instance.new("UIGradient", Glow)
+    Gradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 150, 255)), -- Blue
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(170, 0, 255)), -- Purple
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 150, 255))
+    }
+
+    -- 1. Rotation Logic (The "Moving" part)
+    task.spawn(function()
+        while task.wait() do
+            Gradient.Rotation += 2.5
+            if not Glow.Parent then break end
+        end
+    end)
+
+    -- 2. Pulse Logic (The "Breathing" part)
+    local pulseInfo = TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+    local pulseGoals = {
+        Size = UDim2.new(1, 12, 1, 12),
+        BackgroundTransparency = 0.6
+    }
+    TweenService:Create(Glow, pulseInfo, pulseGoals):Play()
+end
+
+-- Apply to Popup (Circular)
+ApplyOmniGlow(PopupBtn, true)
+
+-- Apply to Main Frame (Rounded Square)
+ApplyOmniGlow(MainFrame, false)
+
+
+-- Main Frame
+local MainFrame = Instance.new("Frame", MainGui)
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 340, 0, 260)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+MainFrame.Visible = false
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+MakeDraggable(MainFrame)
+
+--------------------------------------------------
+-- MOVING GLOW BORDER (BLUE & PURPLE)
+--------------------------------------------------
+local BorderGlow = Instance.new("Frame", MainFrame)
+BorderGlow.Name = "GlowBorder"
+BorderGlow.ZIndex = -1 -- Stays behind the main UI
+BorderGlow.Size = UDim2.new(1, 4, 1, 4) -- Slightly larger than the frame
+BorderGlow.Position = UDim2.new(0.5, 0, 0.5, 0)
+BorderGlow.AnchorPoint = Vector2.new(0.5, 0.5)
+BorderGlow.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BorderGlow.BackgroundTransparency = 0
+
+local BorderCorner = Instance.new("UICorner", BorderGlow)
+BorderCorner.CornerRadius = UDim.new(0, 14) -- Matches MainFrame + padding
+
+local BorderStroke = Instance.new("UIStroke", BorderGlow)
+BorderStroke.Thickness = 2
+BorderStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+BorderStroke.Transparency = 0
+
+local Gradient = Instance.new("UIGradient", BorderGlow)
+Gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 150, 255)), -- Blue
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(170, 0, 255)), -- Purple
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 150, 255))  -- Back to Blue
+}
+
+-- Rotation Logic
+task.spawn(function()
+    while true do
+        Gradient.Rotation += 2 -- Speed of the color rotation
+        task.wait(0.01)
+        if not BorderGlow or not BorderGlow.Parent then break end
+    end
+end)
+
+-- Subtle Pulse Effect
+local function Pulse()
+    while true do
+        local Goal = {BackgroundTransparency = 0.4}
+        local Goal2 = {BackgroundTransparency = 0}
+        
+        TweenService:Create(BorderGlow, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), Goal):Play()
+        task.wait(1.5)
+        TweenService:Create(BorderGlow, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), Goal2):Play()
+        task.wait(1.5)
+        if not BorderGlow or not BorderGlow.Parent then break end
+    end
+end
+task.spawn(Pulse)
+
+-- Topbar
+local Topbar = Instance.new("Frame", MainFrame)
+Topbar.Size = UDim2.new(1, 0, 0, 40)
+Topbar.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", Topbar).CornerRadius = UDim.new(0, 12)
+
+local Title = Instance.new("TextLabel", Topbar)
+Title.Size = UDim2.new(1, -50, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "​† NabilHub †"
+Title.TextColor3 = Color3.fromRGB(229, 228, 226)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local CloseBtn = Instance.new("TextButton", Topbar)
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -35, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
+
+-- Navigation
+--------------------------------------------------
+-- NAVIGATION & SEARCH SYSTEM
+--------------------------------------------------
+local UniButtons = {} -- Table to store button references for search
+
+local TabBar = Instance.new("Frame", MainFrame)
+TabBar.Size = UDim2.new(1, 0, 0, 30)
+TabBar.Position = UDim2.new(0, 0, 0, 40)
+TabBar.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+
+local Tab1Btn = Instance.new("TextButton", TabBar)
+Tab1Btn.Size = UDim2.new(0.5, 0, 1, 0)
+Tab1Btn.BackgroundTransparency = 1
+Tab1Btn.Text = "Execution"
+Tab1Btn.TextColor3 = Color3.fromRGB(0, 255, 127)
+Tab1Btn.Font = Enum.Font.GothamBold
+
+local Tab2Btn = Instance.new("TextButton", TabBar)
+Tab2Btn.Size = UDim2.new(0.5, 0, 1, 0)
+Tab2Btn.Position = UDim2.new(0.5, 0, 0, 0)
+Tab2Btn.BackgroundTransparency = 1
+Tab2Btn.Text = "Universal"
+Tab2Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+Tab2Btn.Font = Enum.Font.GothamBold
+
+-- Container & Pages
+local Container = Instance.new("Frame", MainFrame)
+Container.Size = UDim2.new(1, 0, 1, -70)
+Container.Position = UDim2.new(0, 0, 0, 70)
+Container.BackgroundTransparency = 1
+
+local ExecPage = Instance.new("ScrollingFrame", Container)
+ExecPage.Size = UDim2.new(1, -20, 1, -10)
+ExecPage.Position = UDim2.new(0, 10, 0, 5)
+ExecPage.BackgroundTransparency = 1
+ExecPage.ScrollBarThickness = 2
+Instance.new("UIListLayout", ExecPage).Padding = UDim.new(0, 8)
+
+local UniPage = Instance.new("ScrollingFrame", Container)
+UniPage.Size = UDim2.new(1, -20, 1, -10)
+UniPage.Position = UDim2.new(0, 10, 0, 5)
+UniPage.BackgroundTransparency = 1
+UniPage.Visible = false
+UniPage.ScrollBarThickness = 2
+Instance.new("UIListLayout", UniPage).Padding = UDim.new(0, 8)
+
+--------------------------------------------------
+-- SEARCH BOX (UNIVERSAL TAB)
+--------------------------------------------------
+local SearchBox = Instance.new("TextBox", UniPage)
+SearchBox.Name = "SearchBox"
+SearchBox.Size = UDim2.new(1, 0, 0, 30)
+SearchBox.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+SearchBox.PlaceholderText = "Search Scripts..."
+SearchBox.Text = ""
+SearchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SearchBox.Font = Enum.Font.GothamBold
+SearchBox.TextSize = 14
+Instance.new("UICorner", SearchBox)
+
+local SearchStroke = Instance.new("UIStroke", SearchBox)
+SearchStroke.Color = Color3.fromRGB(0, 150, 255)
+SearchStroke.Thickness = 1.5
+
+--------------------------------------------------
+-- PAGE CONTENT (EXECUTION)
+--------------------------------------------------
+local UserTxt = Instance.new("TextLabel", ExecPage)
+UserTxt.Size = UDim2.new(1, 0, 0, 20)
+UserTxt.BackgroundTransparency = 1
+UserTxt.Text = "User: " .. player.Name .. " | " .. GameName
+UserTxt.TextColor3 = Color3.fromRGB(200, 200, 200)
+UserTxt.Font = Enum.Font.Gotham; UserTxt.TextSize = 11
+
+local HubStatus = Instance.new("TextLabel", ExecPage)
+HubStatus.Size = UDim2.new(1, 0, 0, 30)
+HubStatus.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+HubStatus.Text = "Status: " .. DetectedHubName
+HubStatus.TextColor3 = (DetectedScript and Color3.fromRGB(0, 255, 127) or Color3.fromRGB(255, 100, 100))
+HubStatus.Font = Enum.Font.GothamBold
+Instance.new("UICorner", HubStatus)
+
+local ExecBtn = Instance.new("TextButton", ExecPage)
+ExecBtn.Size = UDim2.new(1, 0, 0, 40)
+ExecBtn.BackgroundColor3 = (DetectedScript and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(60, 60, 60))
+ExecBtn.Text = "RUN SCRIPT"
+ExecBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ExecBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", ExecBtn)
+
+ExecBtn.MouseButton1Click:Connect(function()
+    if DetectedScript then loadstring(DetectedScript)() end
+end)
+
+--------------------------------------------------
+-- PAGE CONTENT (UNIVERSAL + SEARCH LOGIC)
+--------------------------------------------------
+local function AddUni(name, url, isWarning)
+    local b = Instance.new("TextButton", UniPage)
+    b.Size = UDim2.new(1, 0, 0, 35)
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    b.Text = name
+    b.TextColor3 = isWarning and Color3.fromRGB(255, 100, 100) or Color3.fromRGB(255, 255, 255)
+    b.Font = Enum.Font.GothamBold
+    Instance.new("UICorner", b)
+    
+    UniButtons[name] = b -- Register for search
+    
+    b.MouseButton1Click:Connect(function() loadstring(game:HttpGet(url))() end)
+end
+
+AddUni("Infinite Yield", "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source")
+AddUni("Fearless Chat Bypass", "https://raw.githubusercontent.com/fearlessd3v/TEAM-FEARLESS/refs/heads/main/fearless-chat-bypass")
+AddUni("Every Emote", "https://rawscripts.net/raw/Universal-Script-7yd7-ALL-EMOTES-UGC-CREATOR-111335")
+AddUni("Executor", "https://pastebin.com/raw/kshwYSVH")
+AddUni("Dex", "https://raw.githubusercontent.com/infyiff/backup/main/dex.lua")
+
+-- The Search Functionality
+SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local Input = SearchBox.Text:lower()
+    for Name, Button in pairs(UniButtons) do
+        if string.find(Name:lower(), Input) then
+            Button.Visible = true
+        else
+            Button.Visible = false
+        end
+    end
+end)
+
+--------------------------------------------------
+-- INTERACTIONS
+--------------------------------------------------
+Tab1Btn.MouseButton1Click:Connect(function()
+    ExecPage.Visible = true; UniPage.Visible = false
+    Tab1Btn.TextColor3 = Color3.fromRGB(0, 255, 127); Tab2Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+end)
+Tab2Btn.MouseButton1Click:Connect(function()
+    ExecPage.Visible = false; UniPage.Visible = true
+    Tab2Btn.TextColor3 = Color3.fromRGB(0, 255, 127); Tab1Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+end)
+CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false; PopupBtn.Visible = true end)
+PopupBtn.MouseButton1Click:Connect(function() MainFrame.Visible = true; PopupBtn.Visible = false end)
+
+--------------------------------------------------
+-- OMNIPOTENCE KINETIC LOADING SYSTEM
+--------------------------------------------------
+
+--------------------------------------------------
+-- OMNIPOTENCE KINETIC LOADING SYSTEM
+--------------------------------------------------
+--------------------------------------------------
+-- OMNIPOTENCE MAX CINEMATIC LOADING (2026)
+--------------------------------------------------
+--------------------------------------------------
+-- OMNIPOTENCE "ULTIMATE MERGE" (30s CINEMATIC)
+--------------------------------------------------
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local Lighting = game:GetService("Lighting")
+
+local startTime = tick()
+local duration = 12
+local running = true
+
+--------------------------------------------------
+-- SCREEN
+--------------------------------------------------
+
+local LScreen = Instance.new("ScreenGui", CoreGui)
+LScreen.IgnoreGuiInset = true
+
+local LFrame = Instance.new("Frame", LScreen)
+LFrame.Size = UDim2.new(1,0,1,0)
+LFrame.BackgroundColor3 = Color3.fromRGB(5,5,8)
+LFrame.ClipsDescendants = true
+
+--------------------------------------------------
+-- VIGNETTE (cinematic depth)
+--------------------------------------------------
+
+local Vignette = Instance.new("Frame", LFrame)
+Vignette.Size = UDim2.new(1,0,1,0)
+Vignette.BackgroundColor3 = Color3.new(0,0,0)
+Vignette.BackgroundTransparency = 0.5
+Vignette.ZIndex = 2
+
+--------------------------------------------------
+-- BLUR
+--------------------------------------------------
+
+local blur = Instance.new("BlurEffect", Lighting)
+blur.Size = 0
+TweenService:Create(blur, TweenInfo.new(1), {Size = 20}):Play()
+
+--------------------------------------------------
+-- PHONK SOUND
+--------------------------------------------------
+
+local Sound = Instance.new("Sound", LFrame)
+Sound.SoundId = "rbxassetid://6981487172"
+Sound.Volume = 2
+Sound.Looped = true
+Sound:Play()
+
+--------------------------------------------------
+-- KINETIC GRID (FROM YOUR ORIGINAL 🔥)
+--------------------------------------------------
+
+local function CreateGrid(trans)
+    local g = Instance.new("ImageLabel", LFrame)
+    g.Size = UDim2.new(2,0,2,0)
+    g.Position = UDim2.new(-0.5,0,-0.5,0)
+    g.BackgroundTransparency = 1
+    g.Image = "rbxassetid://13160452175"
+    g.ImageColor3 = Color3.fromRGB(0,255,127)
+    g.ImageTransparency = trans
+    g.ScaleType = Enum.ScaleType.Tile
+    g.TileSize = UDim2.new(0,64,0,64)
+    g.ZIndex = 1
+    return g
+end
+
+local Grid1 = CreateGrid(0.95)
+local Grid2 = CreateGrid(0.98)
+
+task.spawn(function()
+    while running and LScreen.Parent do
+        Grid1.Rotation += 0.1
+        Grid2.Rotation -= 0.2
+
+        Grid1.Position += UDim2.new(0,0.4,0,0.4)
+        Grid2.Position += UDim2.new(0,-0.2,0,0.3)
+
+        task.wait(0.016)
+    end
+end)
+
+--------------------------------------------------
+-- TITLE (BIG SCALE)
+--------------------------------------------------
+
+local Title = Instance.new("TextLabel", LFrame)
+Title.Size = UDim2.new(1,0,0.2,0)
+Title.Position = UDim2.new(0,0,0.35,0)
+Title.BackgroundTransparency = 1
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.TextColor3 = Color3.new(1,1,1)
+Title.ZIndex = 5
+
+-- glitch ghosts
+local function Ghost(color)
+    local g = Title:Clone()
+    g.TextColor3 = color
+    g.TextTransparency = 0.5
+    g.ZIndex = 4
+    g.Parent = LFrame
+    return g
+end
+
+local Red = Ghost(Color3.fromRGB(255,60,60))
+local Blue = Ghost(Color3.fromRGB(60,150,255))
+
+--------------------------------------------------
+-- SUBTITLE
+--------------------------------------------------
+
+local Sub = Instance.new("TextLabel", LFrame)
+Sub.Size = UDim2.new(1,0,0.05,0)
+Sub.Position = UDim2.new(0,0,0.55,0)
+Sub.BackgroundTransparency = 1
+Sub.TextScaled = true
+Sub.Font = Enum.Font.Code
+Sub.TextColor3 = Color3.fromRGB(0,255,127)
+Sub.ZIndex = 5
+
+--------------------------------------------------
+-- ULTRA BAR (FULL WIDTH)
+--------------------------------------------------
+
+local BarBG = Instance.new("Frame", LFrame)
+BarBG.Size = UDim2.new(0.6,0,0.02,0)
+BarBG.Position = UDim2.new(0.2,0,0.65,0)
+BarBG.BackgroundColor3 = Color3.fromRGB(15,15,20)
+BarBG.ZIndex = 5
+Instance.new("UICorner",BarBG)
+
+local Stroke = Instance.new("UIStroke", BarBG)
+Stroke.Color = Color3.fromRGB(0,255,127)
+Stroke.Transparency = 0.3
+
+local Bar = Instance.new("Frame", BarBG)
+Bar.Size = UDim2.new(0,0,1,0)
+Bar.BackgroundColor3 = Color3.fromRGB(0,255,127)
+Instance.new("UICorner",Bar)
+
+local Grad = Instance.new("UIGradient", Bar)
+Grad.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0,255,127)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,200,255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0,255,127))
+}
+
+task.spawn(function()
+    while running do
+        Grad.Offset = Vector2.new(-1 + (tick()%1),0)
+        task.wait(0.02)
+    end
+end)
+
+--------------------------------------------------
+-- LOG PANEL (BIG)
+--------------------------------------------------
+
+local LogFrame = Instance.new("ScrollingFrame", LFrame)
+LogFrame.Size = UDim2.new(0.25,0,0.25,0)
+LogFrame.Position = UDim2.new(0.72,0,0.7,0)
+LogFrame.BackgroundTransparency = 1
+LogFrame.ZIndex = 5
+
+local list = Instance.new("UIListLayout", LogFrame)
+list.VerticalAlignment = Enum.VerticalAlignment.Bottom
+
+local logPool = {
+"Injecting packets...",
+"Spoofing client...",
+"Encrypting data...",
+"Access granted...",
+"Loading modules..."
+}
+
+task.spawn(function()
+    for i=1,15 do
+        local l = Instance.new("TextLabel", LogFrame)
+        l.Size = UDim2.new(1,0,0,18)
+        l.BackgroundTransparency = 1
+        l.Text = "> "..logPool[math.random(1,#logPool)]
+        l.TextColor3 = Color3.fromRGB(0,255,127)
+        l.Font = Enum.Font.Code
+        l.TextSize = 12
+        l.TextTransparency = 1
+
+        TweenService:Create(l, TweenInfo.new(0.2), {TextTransparency=0}):Play()
+        task.wait(math.random(0.1,0.3))
+    end
+end)
+
+--------------------------------------------------
+-- PHASES
+--------------------------------------------------
+
+local phases = {
+    {t=0, msg="Booting core systems..."},
+    {t=6, msg="Injecting modules..."},
+    {t=12, msg="Bypassing security..."},
+    {t=18, msg="Synchronizing data..."},
+    {t=24, msg="Finalizing interface..."}
+}
+
+--------------------------------------------------
+-- MAIN LOOP
+--------------------------------------------------
+
+task.spawn(function()
+    while running and LScreen.Parent do
+        local elapsed = tick() - startTime
+        local progress = math.clamp(elapsed/duration,0,1)
+        local percent = math.floor(progress*100)
+
+        local txt = "NABIL HUB ["..percent.."%]"
+        Title.Text = txt
+        Red.Text = txt
+        Blue.Text = txt
+
+        -- bar
+        Bar.Size = UDim2.new(progress,0,1,0)
+
+        -- subtitle
+        for i=#phases,1,-1 do
+            if elapsed >= phases[i].t then
+                Sub.Text = phases[i].msg
+                break
+            end
+        end
+
+        -- glitch shake
+        if math.random() < 0.03 then
+            local off = Vector2.new(math.random(-8,8), math.random(-4,4))
+            Title.Position = UDim2.new(0,off.X,0.35,off.Y)
+            Red.Position = Title.Position + UDim2.new(0,3,0,-2)
+            Blue.Position = Title.Position + UDim2.new(0,-3,0,2)
+            task.wait(0.03)
+            Title.Position = UDim2.new(0,0,0.35,0)
+            Red.Position = Title.Position
+            Blue.Position = Title.Position
+        end
+
+        if progress >= 1 then break end
+        task.wait(0.016)
+    end
+end)
+
+--------------------------------------------------
+-- FINISH
+--------------------------------------------------
+
+task.wait(duration)
+
+running = false
+
+local flash = Instance.new("Frame", LFrame)
+flash.Size = UDim2.new(1,0,1,0)
+flash.BackgroundColor3 = Color3.new(1,1,1)
+flash.BackgroundTransparency = 1
+
+TweenService:Create(flash, TweenInfo.new(0.3), {BackgroundTransparency=0.3}):Play()
+task.wait(0.2)
+TweenService:Create(flash, TweenInfo.new(0.5), {BackgroundTransparency=1}):Play()
+
+TweenService:Create(blur, TweenInfo.new(1), {Size=0}):Play()
+Sound:Stop()
+
+task.wait(1)
+
+blur:Destroy()
+LScreen:Destroy()
+
+if MainFrame then
+    MainFrame.Visible = true
+end
+
+--------------------------------------------------
+-- OMNIPOTENCE BLACKOUT MODE (FINAL)
+--------------------------------------------------
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local Lighting = game:GetService("Lighting")
+
+local duration = 30
+local startTime = tick()
+local running = true
+
+--------------------------------------------------
+-- SCREEN
+--------------------------------------------------
+
+local LScreen = Instance.new("ScreenGui", CoreGui)
+LScreen.IgnoreGuiInset = true
+
+local LFrame = Instance.new("Frame", LScreen)
+LFrame.Size = UDim2.new(1,0,1,0)
+LFrame.BackgroundColor3 = Color3.fromRGB(5,5,8)
+LFrame.ClipsDescendants = true
+
+--------------------------------------------------
+-- BLUR
+--------------------------------------------------
+
+local blur = Instance.new("BlurEffect", Lighting)
+blur.Size = 0
+TweenService:Create(blur, TweenInfo.new(1), {Size = 20}):Play()
+
+--------------------------------------------------
+-- PHONK (OPTIONAL)
+--------------------------------------------------
+
+local Sound = Instance.new("Sound", LFrame)
+Sound.SoundId = "rbxassetid://YOUR_PHONK_ID"
+Sound.Volume = 2
+Sound.Looped = true
+-- Sound:Play() -- enable if you want music
+
+--------------------------------------------------
+-- KINETIC GRID
+--------------------------------------------------
+
+local function CreateGrid(trans)
+    local g = Instance.new("ImageLabel", LFrame)
+    g.Size = UDim2.new(2,0,2,0)
+    g.Position = UDim2.new(-0.5,0,-0.5,0)
+    g.BackgroundTransparency = 1
+    g.Image = "rbxassetid://13160452175"
+    g.ImageColor3 = Color3.fromRGB(0,255,127)
+    g.ImageTransparency = trans
+    g.ScaleType = Enum.ScaleType.Tile
+    g.TileSize = UDim2.new(0,64,0,64)
+    g.ZIndex = 1
+    return g
+end
+
+local Grid1 = CreateGrid(0.95)
+local Grid2 = CreateGrid(0.98)
+
+task.spawn(function()
+    while running and LScreen.Parent do
+        Grid1.Rotation += 0.1
+        Grid2.Rotation -= 0.2
+        Grid1.Position += UDim2.new(0,0.3,0,0.3)
+        Grid2.Position += UDim2.new(0,-0.2,0,0.2)
+        task.wait(0.016)
+    end
+end)
+
+--------------------------------------------------
+-- TITLE
+--------------------------------------------------
+
+local Title = Instance.new("TextLabel", LFrame)
+Title.Size = UDim2.new(1,0,0.2,0)
+Title.Position = UDim2.new(0,0,0.35,0)
+Title.BackgroundTransparency = 1
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.TextColor3 = Color3.new(1,1,1)
+Title.ZIndex = 5
+
+-- RGB GHOSTS
+local function Ghost(color)
+    local g = Title:Clone()
+    g.TextColor3 = color
+    g.TextTransparency = 0.5
+    g.ZIndex = 4
+    g.Parent = LFrame
+    return g
+end
+
+local Red = Ghost(Color3.fromRGB(255,60,60))
+local Blue = Ghost(Color3.fromRGB(60,150,255))
+
+--------------------------------------------------
+-- SUBTITLE
+--------------------------------------------------
+
+local Sub = Instance.new("TextLabel", LFrame)
+Sub.Size = UDim2.new(1,0,0.05,0)
+Sub.Position = UDim2.new(0,0,0.55,0)
+Sub.BackgroundTransparency = 1
+Sub.TextScaled = true
+Sub.Font = Enum.Font.Code
+Sub.TextColor3 = Color3.fromRGB(0,255,127)
+Sub.ZIndex = 5
+
+--------------------------------------------------
+-- ULTRA BAR (GLOW)
+--------------------------------------------------
+
+local BarBG = Instance.new("Frame", LFrame)
+BarBG.Size = UDim2.new(0.6,0,0.02,0)
+BarBG.Position = UDim2.new(0.2,0,0.65,0)
+BarBG.BackgroundColor3 = Color3.fromRGB(15,15,20)
+BarBG.ZIndex = 5
+Instance.new("UICorner",BarBG)
+
+local Bar = Instance.new("Frame", BarBG)
+Bar.Size = UDim2.new(0,0,1,0)
+Bar.BackgroundColor3 = Color3.fromRGB(0,255,127)
+Instance.new("UICorner",Bar)
+
+-- glow layers
+for i = 1,2 do
+    local glow = Instance.new("Frame", Bar)
+    glow.Size = UDim2.new(1,20*i,1,10*i)
+    glow.Position = UDim2.new(0.5,0,0.5,0)
+    glow.AnchorPoint = Vector2.new(0.5,0.5)
+    glow.BackgroundColor3 = Color3.fromRGB(0,255,127)
+    glow.BackgroundTransparency = 0.7
+    glow.BorderSizePixel = 0
+    Instance.new("UICorner", glow)
+end
+
+--------------------------------------------------
+-- SCANLINE EFFECT
+--------------------------------------------------
+
+local Scan = Instance.new("Frame", LFrame)
+Scan.Size = UDim2.new(1,0,0,2)
+Scan.BackgroundColor3 = Color3.fromRGB(0,255,127)
+Scan.BackgroundTransparency = 0.8
+Scan.ZIndex = 6
+
+task.spawn(function()
+    while running do
+        Scan.Position = UDim2.new(0,0,math.random(),0)
+        task.wait(0.05)
+    end
+end)
+
+--------------------------------------------------
+-- STYLE LOOP + GLITCH
+--------------------------------------------------
+
+local styles = {
+    {t="NABIL HUB", f=Enum.Font.GothamBold, c=Color3.fromRGB(0,255,127)},
+    {t="N Λ B I L", f=Enum.Font.SciFi, c=Color3.fromRGB(255,255,255)},
+    {t="OMNIPOTENCE", f=Enum.Font.Arcade, c=Color3.fromRGB(0,255,127)},
+    {t="nabil.exe", f=Enum.Font.Code, c=Color3.fromRGB(150,150,150)}
+}
+
+--------------------------------------------------
+-- MAIN LOOP
+--------------------------------------------------
+
+task.spawn(function()
+    while running and LScreen.Parent do
+        local elapsed = tick() - startTime
+        local progress = math.clamp(elapsed/duration,0,1)
+        local percent = math.floor(progress*100)
+
+        for _, s in ipairs(styles) do
+            local txt = s.t.." ["..percent.."%]"
+
+            Title.Text = txt
+            Title.Font = s.f
+            Title.TextColor3 = s.c
+
+            Red.Text = txt
+            Blue.Text = txt
+
+            for i = 1,3 do
+                local off = Vector2.new(math.random(-5,5), math.random(-3,3))
+                Title.Position = UDim2.new(0,off.X,0.35,off.Y)
+                Red.Position = UDim2.new(0,off.X+3,0.35,off.Y-2)
+                Blue.Position = UDim2.new(0,off.X-3,0.35,off.Y+2)
+                task.wait(0.03)
+            end
+
+            Title.Position = UDim2.new(0,0,0.35,0)
+            Red.Position = Title.Position
+            Blue.Position = Title.Position
+
+            Sub.Text = "SYSTEM LOADING..."
+
+            Bar.Size = UDim2.new(progress,0,1,0)
+
+            if progress >= 1 then break end
+            task.wait(0.3)
+        end
+
+        if progress >= 1 then break end
+    end
+end)
+
+--------------------------------------------------
+-- BLACKOUT EFFECT 💀
+--------------------------------------------------
+
+task.wait(duration - 2)
+
+local Black = Instance.new("Frame", LFrame)
+Black.Size = UDim2.new(1,0,1,0)
+Black.BackgroundColor3 = Color3.new(0,0,0)
+Black.BackgroundTransparency = 1
+Black.ZIndex = 10
+
+-- power cut flicker
+for i = 1,3 do
+    TweenService:Create(Black, TweenInfo.new(0.1), {BackgroundTransparency=0}):Play()
+    task.wait(0.1)
+    TweenService:Create(Black, TweenInfo.new(0.1), {BackgroundTransparency=1}):Play()
+    task.wait(0.1)
+end
+
+-- full blackout
+TweenService:Create(Black, TweenInfo.new(0.3), {BackgroundTransparency=0}):Play()
+
+task.wait(0.5)
+
+--------------------------------------------------
+-- REBOOT FLASH
+--------------------------------------------------
+
+local flash = Instance.new("Frame", LFrame)
+flash.Size = UDim2.new(1,0,1,0)
+flash.BackgroundColor3 = Color3.new(1,1,1)
+flash.BackgroundTransparency = 1
+flash.ZIndex = 11
+
+TweenService:Create(flash, TweenInfo.new(0.3), {BackgroundTransparency=0.2}):Play()
+task.wait(0.2)
+TweenService:Create(flash, TweenInfo.new(0.5), {BackgroundTransparency=1}):Play()
+
+--------------------------------------------------
+-- CLEANUP
+--------------------------------------------------
+
+running = false
+TweenService:Create(blur, TweenInfo.new(1), {Size=0}):Play()
+
+task.wait(1)
+
+blur:Destroy()
+LScreen:Destroy()
+
+if MainFrame then
+    MainFrame.Visible = true
+end
